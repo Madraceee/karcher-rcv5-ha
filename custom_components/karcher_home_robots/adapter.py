@@ -214,10 +214,11 @@ def _library_version(dist_name: str = "karcher-home") -> str:
 KARCHER_HOME_VERSION: str = _library_version()
 
 # Timeout (seconds) for a blocking prop.get round-trip (request + reply).
-_FETCH_TIMEOUT = 5.0
+# Increased from 5.0 to 15.0 for China region latency (issue #XXX).
+_FETCH_TIMEOUT = 15.0
 # The station fields are a best-effort extra request on a model that may not
 # know them; keep its wait short so a silent robot costs the poll little.
-_STATION_TIMEOUT = 2.0
+_STATION_TIMEOUT = 5.0
 
 # The map file is about 35 KB and arrives in well under a second. On one RVM 4
 # user's network a third of the requests hung with no answer and never recovered,
