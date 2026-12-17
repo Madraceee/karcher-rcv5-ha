@@ -310,6 +310,20 @@ async def _build_coordinator(
     coordinator = KarcherCoordinator(hass, adapter, device, config_entry=entry)
     try:
         await coordinator.async_setup()
+    except ConfigEntryNotReady as exc:
+        # China MQTT broker: prop.get request-response doesn't work, but push does.
+        # If the error is a prop.get timeout, the coordinator is still usable — push
+        # updates will populate state. Treat as ready and let the first push arrive.
+        if "prop.get reply not received within" in str(exc):
+            _LOGGER.warning(
+                "Initial prop.get poll timed out (China MQTT broker); "
+                "continuing — push updates will populate data"
+            )
+        else:
+            # Tear down on other errors.
+            with contextlib.suppress(Exception):
+                await coordinator.async_shutdown()
+            raise
     except Exception:
         # Tear the half-built coordinator down before handing the failure up, or the
         # MQTT subscription it registered outlives it. Best-effort: cleanup must not
