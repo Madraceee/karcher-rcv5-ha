@@ -67,7 +67,6 @@ The integration talks to the **same 3iRobotix cloud account** used by both the *
 || **RVF 7 Comfort** | `1950097614355394560` | ✅ Community-verified | Community report of working start/stop/dock control on this exact product ID (GitHub issue #180). |
 || **RCV 3 (JP)** | `1670775876502392832` | ⚠️ Uncertain | Known from the vendor app only; absent from the live catalog, so no template. |
 || **RCV 5 (JP)** | `1670774796888543232` | ⚠️ Uncertain | Known from the vendor app only; absent from the live catalog, so no template. |
-|| **RCV 3 (alt)** | `12696200015157` | 🟡 Expected to work | Shares RCV 3 model designation; untested product ID reported by user. |
 
 **Every model above gets the full entity set.** The support level says how much evidence we have that it works — it does not withhold features.
 
