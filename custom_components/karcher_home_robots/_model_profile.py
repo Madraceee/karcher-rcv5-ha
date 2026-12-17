@@ -231,6 +231,13 @@ PROFILES: tuple[ModelProfile, ...] = (
         tier=SupportTier.UNCERTAIN,
         evidence="Known from the vendor app only; absent from the live catalog, so no template.",
     ),
+    ModelProfile(
+        product_id="12696200015157",
+        member_name="RCV3_ALT",
+        display_name="RCV 3 (alt)",
+        tier=SupportTier.EXPECTED,
+        evidence="Shares RCV 3 model designation; untested product ID reported by user.",
+    ),
 )
 
 _BY_PRODUCT_ID: dict[str, ModelProfile] = {p.product_id: p for p in PROFILES}
