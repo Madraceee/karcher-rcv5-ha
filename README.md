@@ -24,27 +24,27 @@ Unofficial community-built integration for **Kärcher robot vacuums**. Provides 
 </tr>
 </table>
 
-| Feature | Home Assistant | Apple Home |
-|---|:---:|:---:|
-| Start / Pause / Stop | ✓ | ✓ |
-| Return to base | ✓ | ✓ |
-| Battery level | ✓ | ✓ |
-| Charging state | ✓ | ✓ |
-| Locate robot | ✓ | ✓ |
-| Room selection | ✓ | ✓ |
-| Fan speed (Silent / Standard / Medium / Turbo) | ✓ | ✓ |
-| Cleaning mode (Vacuum / Vacuum & Mop / Mop) | ✓ | ✓ |
-| Mop water level (Low / Medium / High) | ✓ | ✓ |
-| Consumable life sensors (brush, filter, mop pad) | ✓ | — |
-| Consumable reset buttons | ✓ | — |
-| Suction Station auto-empty (status + manual trigger) | ✓ | — |
-| Live floor plan map image with room labels | ✓ | — |
-| Custom Lovelace card with room-tap UI | ✓ | — |
-| Per-room cleaning preferences (mode, fan speed, order, repeat) | ✓ | — |
-| Area cleaning | ✓ | — |
-| Live Activity on the phone Lock Screen | ✓ | — |
-| Per-room progress rings | — | ✓ |
-| Localization | ✓ EN · RO · DE · FR · IT · ES · NL | ✓ iOS-native |
+|| Feature | Home Assistant | Apple Home |
+||---|:---:|:---:|
+|| Start / Pause / Stop | ✓ | ✓ |
+|| Return to base | ✓ | ✓ |
+|| Battery level | ✓ | ✓ |
+|| Charging state | ✓ | ✓ |
+|| Locate robot | ✓ | ✓ |
+|| Room selection | ✓ | ✓ |
+|| Fan speed (Silent / Standard / Medium / Turbo) | ✓ | ✓ |
+|| Cleaning mode (Vacuum / Vacuum & Mop / Mop) | ✓ | ✓ |
+|| Mop water level (Low / Medium / High) | ✓ | ✓ |
+|| Consumable life sensors (brush, filter, mop pad) | ✓ | — |
+|| Consumable reset buttons | ✓ | — |
+|| Suction Station auto-empty (status + manual trigger) | ✓ | — |
+|| Live floor plan map image with room labels | ✓ | — |
+|| Custom Lovelace card with room-tap UI | ✓ | — |
+|| Per-room cleaning preferences (mode, fan speed, order, repeat) | ✓ | — |
+|| Area cleaning | ✓ | — |
+|| Live Activity on the phone Lock Screen | ✓ | — |
+|| Per-room progress rings | — | ✓ |
+|| Localization | ✓ EN · RO · DE · FR · IT · ES · NL | ✓ iOS-native |
 
 ---
 
@@ -54,19 +54,20 @@ The integration talks to the **same 3iRobotix cloud account** used by both the *
 
 <!-- BEGIN GENERATED: supported-models -->
 
-| Model | Product ID | Support | Why |
-|---|---|---|---|
-| **RCV 5** | `1540149850806333440` | ✅ Maintainer-verified | Maintainer's own hardware; the HIL suite runs against it. |
-| **RVM 4 Comfort** | `1946123509838999552` | ✅ Community-verified | Community report of working control on this exact product ID. Pairs through the Kärcher Indoor Robots app, same cloud endpoint. |
-| **RCV 3** | `1528986273083777024` | ✅ Community-verified | Community report of working control on this exact product ID (GitHub issue #217). |
-| **RCF 3** | `1599715149861306368` | ✅ Community-verified | Community report of working control on this exact product ID (GitHub issue #124). |
-| **RCV 2** | `1703609713493610496` | 🟡 Expected to work | Shares property-schema template 1483728197182287872 with the RVM 4. |
-| **RVC 3** | `1946027907671224320` | 🟡 Expected to work | Shares property-schema template 1483728197182287872 with the RVM 4. |
-| **RVC 3 Comfort** | `1946028477060575232` | 🟡 Expected to work | Shares property-schema template 1483728197182287872 with the RVM 4. |
-| **RVF 7** | `1950097634462887936` | ⚠️ Uncertain | Own property-schema template 1688471264069652480; adds camera and voice over Agora. |
-| **RVF 7 Comfort** | `1950097614355394560` | ✅ Community-verified | Community report of working start/stop/dock control on this exact product ID (GitHub issue #180). |
-| **RCV 3 (JP)** | `1670775876502392832` | ⚠️ Uncertain | Known from the vendor app only; absent from the live catalog, so no template. |
-| **RCV 5 (JP)** | `1670774796888543232` | ⚠️ Uncertain | Known from the vendor app only; absent from the live catalog, so no template. |
+|| Model | Product ID | Support | Why |
+||---|---|---|---|
+|| **RCV 5** | `1540149850806333440` | ✅ Maintainer-verified | Maintainer's own hardware; the HIL suite runs against it. |
+|| **RVM 4 Comfort** | `1946123509838999552` | ✅ Community-verified | Community report of working control on this exact product ID. Pairs through the Kärcher Indoor Robots app, same cloud endpoint. |
+|| **RCV 3** | `1528986273083777024` | ✅ Community-verified | Community report of working control on this exact product ID (GitHub issue #217). |
+|| **RCF 3** | `1599715149861306368` | ✅ Community-verified | Community report of working control on this exact product ID (GitHub issue #124). |
+|| **RCV 2** | `1703609713493610496` | 🟡 Expected to work | Shares property-schema template 1483728197182287872 with the RVM 4. |
+|| **RVC 3** | `1946027907671224320` | 🟡 Expected to work | Shares property-schema template 1483728197182287872 with the RVM 4. |
+|| **RVC 3 Comfort** | `1946028477060575232` | 🟡 Expected to work | Shares property-schema template 1483728197182287872 with the RVM 4. |
+|| **RVF 7** | `1950097634462887936` | ⚠️ Uncertain | Own property-schema template 1688471264069652480; adds camera and voice over Agora. |
+|| **RVF 7 Comfort** | `1950097614355394560` | ✅ Community-verified | Community report of working start/stop/dock control on this exact product ID (GitHub issue #180). |
+|| **RCV 3 (JP)** | `1670775876502392832` | ⚠️ Uncertain | Known from the vendor app only; absent from the live catalog, so no template. |
+|| **RCV 5 (JP)** | `1670774796888543232` | ⚠️ Uncertain | Known from the vendor app only; absent from the live catalog, so no template. |
+|| **RCV 3 (alt)** | `12696200015157` | 🟡 Expected to work | Shares RCV 3 model designation; untested product ID reported by user. |
 
 **Every model above gets the full entity set.** The support level says how much evidence we have that it works — it does not withhold features.
 
@@ -123,11 +124,11 @@ cp -r custom_components/karcher_home_robots /config/custom_components/
 
 After restarting, go to **Settings → Devices & Services → Add Integration** and search for **Kärcher Home Robots**. The setup wizard has three steps:
 
-| Step | What to enter |
-|---|---|
-| **Region** | EU, US, or CN — must match the region of your Kärcher app account |
-| **Credentials** | Email and password for that account |
-| **Device** | Pick your robot from the list (skipped if the account holds only one) |
+|| Step | What to enter |
+||---|---|
+|| **Region** | EU, US, or CN — must match the region of your Kärcher app account |
+|| **Credentials** | Email and password for that account |
+|| **Device** | Pick your robot from the list (skipped if the account holds only one) |
 
 The integration authenticates, subscribes to MQTT push updates, and creates all entities automatically. No YAML configuration is required.
 
@@ -162,11 +163,11 @@ Each robot is one device — its page in Home Assistant lists every entity with 
 
 **Services.** Three services go beyond the standard `vacuum.*` ones, for automations:
 
-| Service | What it does |
-|---|---|
-| `karcher_home_robots.set_room_selection` | `room_ids` — the rooms the next Start will clean |
-| `karcher_home_robots.set_room_preference` | `room_order` — the order rooms are cleaned in (per-room mode, suction and water level are entities, not this service) |
-| `karcher_home_robots.refresh_preferences` | Re-read the per-room settings from the robot |
+|| Service | What it does |
+||---|---|
+|| `karcher_home_robots.set_room_selection` | `room_ids` — the rooms the next Start will clean |
+|| `karcher_home_robots.set_room_preference` | `room_order` — the order rooms are cleaned in (per-room mode, suction and water level are entities, not this service) |
+|| `karcher_home_robots.refresh_preferences` | Re-read the per-room settings from the robot |
 
 Each also takes an optional `device_id` to pick a robot when you run more than one.
 
