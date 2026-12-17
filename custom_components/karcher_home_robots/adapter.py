@@ -214,11 +214,11 @@ def _library_version(dist_name: str = "karcher-home") -> str:
 KARCHER_HOME_VERSION: str = _library_version()
 
 # Timeout (seconds) for a blocking prop.get round-trip (request + reply).
-# Increased from 5.0 to 15.0 for China region latency (issue #XXX).
-_FETCH_TIMEOUT = 15.0
+# Increased to 30.0 for China region MQTT latency.
+_FETCH_TIMEOUT = 30.0
 # The station fields are a best-effort extra request on a model that may not
 # know them; keep its wait short so a silent robot costs the poll little.
-_STATION_TIMEOUT = 5.0
+_STATION_TIMEOUT = 10.0
 
 # The map file is about 35 KB and arrives in well under a second. On one RVM 4
 # user's network a third of the requests hung with no answer and never recovered,
@@ -1673,96 +1673,96 @@ def _int_or_none(value: Any) -> int | None:
 _STATION_FIELDS = ("charge_station_type", "dust_action")
 
 # Wash-station phase, timer and tanks (issue #217). Harvested from every push and
-# reply, but polled only where ModelProfile.polls_wash_station is set: adding keys
-# to the station request above would change the poll every other model answers.
-# The tanks are polled in a request of their own (see fetch_properties).
-_WASH_STATION_FIELDS = ("station_act", "work_time")
-_TANK_FIELDS = ("clean_water_tank_state", "sewage_tank_state")
-_WORK_TIME_KEYS = ("type", "total", "surplus")
+ # reply, but polled only where ModelProfile.polls_wash_station is set: adding keys
+ # to the station request above would change the poll every other model answers.
+ # The tanks are polled in a request of their own (see fetch_properties).
+ _WASH_STATION_FIELDS = ("station_act", "work_time")
+ _TANK_FIELDS = ("clean_water_tank_state", "sewage_tank_state")
+ _WORK_TIME_KEYS = ("type", "total", "surplus")
 
-# Station state in prop.get replies, ours or the official app's (it polls these every
-# 2 s while open, on the same reply topic). DEBUG only (issue #209): station_act
-# numbering per firmware TStationMode, see doc/PROTOCOL.md §15.2.
-_STATION_LOG_KEYS = frozenset(
-    {
-        "charge_station_type",
-        "station_act",
-        "station_action",
-        "work_time",
-        "status",
-        "dust_action",
-        "back_to_wash",
-        "back_wash_time",
-        "airdry_frequency",
-        "auto_airdry_switch",
-        "wst_fault_code",
-        "clean_water_tank_state",
-        "sewage_tank_state",
-    }
-)
-
-
-def _harvest_station_fields(dest: dict[str, int], data: Mapping[str, Any]) -> None:
-    """Merge the station fields from a raw payload into *dest*.
-
-    Merges in place rather than replacing — the same last-known-value semantics
-    as karcher-home's own DeviceProperties.update(), so a delta push carrying
-    only one field never clobbers the others. work_time is a nested object; its
-    members land flat as work_time_type / _total / _surplus.
-    """
-    for key in (*_STATION_FIELDS, "station_act", *_TANK_FIELDS):
-        value = _int_or_none(data.get(key))
-        if value is not None:
-            dest[key] = value
-    work_time = data.get("work_time")
-    if not isinstance(work_time, Mapping):
-        return
-    for key in _WORK_TIME_KEYS:
-        value = _int_or_none(work_time.get(key))
-        if value is not None:
-            dest[f"work_time_{key}"] = value
+ # Station state in prop.get replies, ours or the official app's (it polls these every
+ # 2 s while open, on the same reply topic). DEBUG only (issue #209): station_act
+ # numbering per firmware TStationMode, see doc/PROTOCOL.md §15.2.
+ _STATION_LOG_KEYS = frozenset(
+     {
+         "charge_station_type",
+         "station_act",
+         "station_action",
+         "work_time",
+         "status",
+         "dust_action",
+         "back_to_wash",
+         "back_wash_time",
+         "airdry_frequency",
+         "auto_airdry_switch",
+         "wst_fault_code",
+         "clean_water_tank_state",
+         "sewage_tank_state",
+     }
+ )
 
 
-def _translate_aiohttp_error(exc: aiohttp.ClientError) -> ClientError:
-    """Map a raw aiohttp failure onto the integration's taxonomy.
+ def _harvest_station_fields(dest: dict[str, int], data: Mapping[str, Any]) -> None:
+     """Merge the station fields from a raw payload into *dest*.
 
-    The library lets these through unwrapped: `KarcherHome._request` sets
-    `ssl=aiohttp.Fingerprint(...)` and raises straight out of aiohttp, so an
-    `aiohttp.ClientError` matches none of the `except KarcherHomeException`
-    clauses at our call sites. Unmapped, it escaped `async_setup_entry` and
-    Home Assistant recorded SETUP_ERROR — which, unlike SETUP_RETRY, is not
-    retried automatically. A raw traceback, and the entry stayed dead.
-
-    ServerFingerprintMismatch is checked first because it is a ClientError
-    subclass; the order is load-bearing. Its own `str()` is a bare tuple of
-    byte strings, so the message is written here rather than interpolated.
-    """
-    if isinstance(exc, aiohttp.ServerFingerprintMismatch):
-        return CertificatePinError(
-            f"The Kärcher cloud at {exc.host} presented a TLS certificate that does "
-            f"not match the fingerprint pinned inside the karcher-home library. "
-            f"This usually means the vendor rotated their server certificate; it "
-            f"cannot be fixed from Home Assistant and needs a library update. "
-            f"See doc/LIBRARY.md."
-        )
-    return NetworkError(str(exc))
+     Merges in place rather than replacing — the same last-known-value semantics
+     as karcher-home's own DeviceProperties.update(), so a delta push carrying
+     only one field never clobbers the others. work_time is a nested object; its
+     members land flat as work_time_type / _total / _surplus.
+     """
+     for key in (*_STATION_FIELDS, "station_act", *_TANK_FIELDS):
+         value = _int_or_none(data.get(key))
+         if value is not None:
+             dest[key] = value
+     work_time = data.get("work_time")
+     if not isinstance(work_time, Mapping):
+         return
+     for key in _WORK_TIME_KEYS:
+         value = _int_or_none(work_time.get(key))
+         if value is not None:
+             dest[f"work_time_{key}"] = value
 
 
-def _translate_exception(exc: KarcherHomeException) -> ClientError:
-    if isinstance(exc, KarcherHomeInvalidAuth):
-        return InvalidCredentials(str(exc))
-    if isinstance(exc, KarcherHomeTokenExpired):
-        return TokenRejected(str(exc))
-    if isinstance(exc, KarcherHomeAccessDenied):
-        return AuthError(str(exc))
-    if getattr(exc, "code", None) == _HTTP_RATE_LIMIT:
-        return RateLimited(str(exc))
-    return NetworkError(str(exc))
+ def _translate_aiohttp_error(exc: aiohttp.ClientError) -> ClientError:
+     """Map a raw aiohttp failure onto the integration's taxonomy.
+
+     The library lets these through unwrapped: `KarcherHome._request` sets
+     `ssl=aiohttp.Fingerprint(...)` and raises straight out of aiohttp, so an
+     `aiohttp.ClientError` matches none of the `except KarcherHomeException`
+     clauses at our call sites. Unmapped, it escaped `async_setup_entry` and
+     Home Assistant recorded SETUP_ERROR — which, unlike SETUP_RETRY, is not
+     retried automatically. A raw traceback, and the entry stayed dead.
+
+     ServerFingerprintMismatch is checked first because it is a ClientError
+     subclass; the order is load-bearing. Its own `str()` is a bare tuple of
+     byte strings, so the message is written here rather than interpolated.
+     """
+     if isinstance(exc, aiohttp.ServerFingerprintMismatch):
+         return CertificatePinError(
+             f"The Kärcher cloud at {exc.host} presented a TLS certificate that does "
+             f"not match the fingerprint pinned inside the karcher-home library. "
+             f"This usually means the vendor rotated their server certificate; it "
+             f"cannot be fixed from Home Assistant and needs a library update. "
+             f"See doc/LIBRARY.md."
+         )
+     return NetworkError(str(exc))
 
 
-__all__ = [
-    "AdapterConfig",
-    "Device",
-    "KarcherAdapter",
-    "Room",
-]
+ def _translate_exception(exc: KarcherHomeException) -> ClientError:
+     if isinstance(exc, KarcherHomeInvalidAuth):
+         return InvalidCredentials(str(exc))
+     if isinstance(exc, KarcherHomeTokenExpired):
+         return TokenRejected(str(exc))
+     if isinstance(exc, KarcherHomeAccessDenied):
+         return AuthError(str(exc))
+     if getattr(exc, "code", None) == _HTTP_RATE_LIMIT:
+         return RateLimited(str(exc))
+     return NetworkError(str(exc))
+
+
+ __all__ = [
+     "AdapterConfig",
+     "Device",
+     "KarcherAdapter",
+     "Room",
+ ]
